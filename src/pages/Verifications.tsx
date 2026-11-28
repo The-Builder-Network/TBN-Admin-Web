@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Check, Minus } from "lucide-react";
-import { Async, PageHeader, Pager, SearchBox } from "@/components/shared";
+import { Async, PageHeader, Pager, SearchBox, TradesByService } from "@/components/shared";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
@@ -44,9 +44,8 @@ export default function Verifications() {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Company</TableHead>
-                    <TableHead>Trade</TableHead>
                     <TableHead>Postcode</TableHead>
-                    <TableHead>Services</TableHead>
+                    <TableHead>Trades</TableHead>
                     <TableHead>ID</TableHead>
                     <TableHead>Submitted</TableHead>
                   </TableRow>
@@ -61,10 +60,9 @@ export default function Verifications() {
                         <div className="text-xs text-muted-foreground">{r.email}</div>
                       </TableCell>
                       <TableCell>{r.companyName ?? "—"}</TableCell>
-                      <TableCell>{humanize(r.trade)}</TableCell>
                       <TableCell className="whitespace-nowrap">{r.postcode ?? "—"}</TableCell>
-                      <TableCell className="max-w-64 text-xs">
-                        {r.services.length ? r.services.map(humanize).join(", ") : "—"}
+                      <TableCell className="min-w-48 max-w-80">
+                        <TradesByService trades={r.trades} compact />
                       </TableCell>
                       <TableCell>
                         {r.hasIdDocument ? (

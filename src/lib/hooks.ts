@@ -1,7 +1,13 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { errMsg } from "./api";
+import { api, errMsg } from "./api";
+import type { TradeRow } from "./types";
+
+/** Every trade with its service and fee (≈670 rows, sorted service → trade). Shared by Lead fees and the Jobs filters. */
+export const TRADES_KEY = ["trades"];
+export const useTrades = () =>
+  useQuery({ queryKey: TRADES_KEY, queryFn: () => api<{ data: TradeRow[] }>("/admin/trades"), select: (d) => d.data });
 
 /** List filters live in the URL so back/forward and shared links keep them. */
 export function useListParams(defaults: Record<string, string> = {}) {

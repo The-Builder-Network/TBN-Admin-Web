@@ -12,6 +12,19 @@ export type Role = "HOMEOWNER" | "TRADESPERSON" | "ADMIN";
 export type JobStatus = "ACTIVE" | "HIRED" | "COMPLETED" | "CLOSED" | "EXPIRED";
 export type CreditRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
 
+/** A trade with its parent service (sorted service → trade by the server). */
+export interface TradeWithService {
+  slug: string;
+  name: string;
+  serviceSlug: string;
+  serviceName: string;
+}
+
+export interface Ref {
+  slug: string;
+  name: string;
+}
+
 export interface Paged<T> {
   data: T[];
   meta: { total: number; page: number; perPage: number; totalPages: number };
@@ -37,9 +50,8 @@ export interface VerificationRow {
   avatarUrl: string | null;
   username: string;
   companyName: string | null;
-  trade: string | null;
   postcode: string | null;
-  services: string[];
+  trades: TradeWithService[];
   hasIdDocument: boolean;
   verificationStatus: VerificationStatus;
   verificationNote: string | null;
@@ -82,7 +94,6 @@ export interface TradespersonDetail {
     username: string;
     companyName: string | null;
     bio: string | null;
-    trade: string | null;
     postcode: string | null;
     workRadiusMiles: number;
     idDocumentName: string | null;
@@ -105,7 +116,7 @@ export interface TradespersonDetail {
     avgRating: number;
     reviewCount: number;
     completedJobs: number;
-    services: { serviceSlug: string; serviceName: string; tradeSlug: string | null }[];
+    trades: TradeWithService[];
     qualifications: { id: string; name: string; verified: boolean; year: number | null }[];
     documents: { id: string; fileUrl: string; fileName: string; mimeType: string; createdAt: string }[];
     portfolioItems: { id: string; imageUrl: string; title: string | null; category: string | null }[];
@@ -170,7 +181,10 @@ export interface JobRow {
   id: string;
   jobNumber: number;
   title: string;
+  tradeSlug: string;
   serviceSlug: string;
+  trade: Ref;
+  service: Ref;
   postcode: string;
   status: JobStatus;
   leadFeeCredits: number;
@@ -197,9 +211,8 @@ export interface ReviewRow {
   job: { id: string; jobNumber: number; title: string } | null;
 }
 
-export interface ServiceRow {
-  slug: string;
-  name: string;
+/** Admin › Lead fees row (GET /admin/trades). */
+export interface TradeRow extends TradeWithService {
   leadFeeCredits: number;
 }
 

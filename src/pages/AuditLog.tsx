@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Async, Details, PageHeader, Pager, SearchBox } from "@/components/shared";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
-import { fmtDateTime, humanize, isEmptyPage } from "@/lib/format";
+import { actionLabel, fmtDateTime, humanize, isEmptyPage } from "@/lib/format";
 import { useListParams } from "@/lib/hooks";
 import type { AuditLogRow, Paged } from "@/lib/types";
 
@@ -43,11 +43,18 @@ export default function AuditLog() {
                     <TableRow key={a.id}>
                       <TableCell className="whitespace-nowrap">{fmtDateTime(a.createdAt)}</TableCell>
                       <TableCell>{a.admin.name}</TableCell>
-                      <TableCell className="whitespace-nowrap font-medium">{a.action}</TableCell>
+                      <TableCell>
+                        <div className="font-medium">{actionLabel(a.action)}</div>
+                        <div className="font-mono text-xs text-muted-foreground">{a.action}</div>
+                      </TableCell>
                       <TableCell className="text-xs">
                         {humanize(a.targetType)}{" "}
                         {a.targetType === "USER" && TRADE_ACTIONS.test(a.action) ? (
                           <Link to={`/tradespeople/${a.targetId}`} className="font-mono text-primary hover:underline">
+                            {a.targetId}
+                          </Link>
+                        ) : a.targetType === "TRADE" || a.targetType === "SERVICE" ? (
+                          <Link to={`/lead-fees?q=${encodeURIComponent(a.targetId)}`} className="font-mono text-primary hover:underline">
                             {a.targetId}
                           </Link>
                         ) : (

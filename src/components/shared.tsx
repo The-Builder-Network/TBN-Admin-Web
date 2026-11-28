@@ -16,8 +16,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { errMsg } from "@/lib/api";
-import { humanize } from "@/lib/format";
-import type { Paged } from "@/lib/types";
+import { groupByService, humanize } from "@/lib/format";
+import type { Paged, TradeWithService } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const tone: Record<string, string> = {
@@ -146,11 +146,13 @@ export function Select({
   value,
   onChange,
   options,
+  disabled,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: [string, string][];
+  disabled?: boolean;
 }) {
   const id = useId();
   return (
@@ -162,7 +164,8 @@ export function Select({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        disabled={disabled}
+        className="h-10 max-w-64 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
       >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
@@ -276,18 +279,79 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
+/** Trades as chips under their service name; `compact` is one "Service: Trade, Trade" line per service (lists). */
+export function TradesByService({ trades, compact }: { trades: TradeWithService[]; compact?: boolean }) {
+  if (!trades.length) return <span className="text-muted-foreground">None selected</span>;
+  if (compact)
+    return (
+      <ul className="space-y-0.5 text-xs">
+        {groupByService(trades).map((g) => (
+          <li key={g.slug}>
+            <span className="text-muted-foreground">{g.name}:</span> {g.trades.map((t) => t.name).join(", ")}
+          </li>
+        ))}
+      </ul>
+    );
+  return (
+    <ul className="space-y-2">
+      {groupByService(trades).map((g) => (
+        <li key={g.slug}>
+          <p className="text-xs font-medium text-muted-foreground">{g.name}</p>
+          <ul className="mt-1 flex flex-wrap gap-1.5">
+            {g.trades.map((t) => (
+              <li key={t.slug} className="rounded-full bg-muted px-2.5 py-0.5 text-xs">
+                {t.name}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A `{ tradeSlug: fee }` map (bulk lead-fee audit entries): summary, expandable to every value. */
+function FeeMap({ map }: { map: Record<string, number> }) {
+  const counts = new Map<number, number>();
+  for (const v of Object.values(map)) counts.set(v, (counts.get(v) ?? 0) + 1);
+  return (
+    <details className="inline-block align-top">
+      <summary className="cursor-pointer">
+        {[...counts].map(([fee, n]) => `${n} at ${fee}`).join(", ")}
+      </summary>
+      <span className="block font-mono">
+        {Object.entries(map)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(", ")}
+      </span>
+    </details>
+  );
+}
+
+const isFeeMap = (v: unknown): v is Record<string, number> =>
+  !!v && typeof v === "object" && Object.values(v).every((x) => typeof x === "number");
+
 /** Compact key: value rendering of an audit-log `details` JSON object. */
 export function Details({ details }: { details: unknown }) {
   if (!details || typeof details !== "object") return null;
-  const entries = Object.entries(details as Record<string, unknown>).filter(([, v]) => v !== null && v !== undefined && v !== "");
+  const d = details as Record<string, unknown>;
+  // Fee changes: "fee: 7 → 4"
+  if (typeof d.from === "number" && typeof d.to === "number" && Object.keys(d).length === 2)
+    return (
+      <p className="mt-1 text-xs">
+        <span className="text-muted-foreground">fee:</span> {d.from} → {d.to}
+      </p>
+    );
+  const entries = Object.entries(d).filter(([, v]) => v !== null && v !== undefined && v !== "");
   if (!entries.length) return null;
   return (
-    <p className="mt-1 break-words text-xs">
+    <div className="mt-1 break-words text-xs">
       {entries.map(([k, v]) => (
         <span key={k} className="mr-3">
-          <span className="text-muted-foreground">{k}:</span> {typeof v === "object" ? JSON.stringify(v) : String(v)}
+          <span className="text-muted-foreground">{k === "from" && isFeeMap(v) ? "previous fees" : k}:</span>{" "}
+          {isFeeMap(v) ? <FeeMap map={v} /> : typeof v === "object" ? JSON.stringify(v) : String(v)}
         </span>
       ))}
-    </p>
+    </div>
   );
 }

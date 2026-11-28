@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Ban, Check, Download, ExternalLink, FileText, HelpCircle, Loader2, RefreshCw, RotateCcw, X } from "lucide-react";
-import { ActionButton, Async, Details, Field, Pager, StatusBadge } from "@/components/shared";
+import { ActionButton, Async, Details, Field, Pager, StatusBadge, TradesByService } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, apiBlob, ApiError, errMsg } from "@/lib/api";
-import { fmtDate, fmtDateTime, humanize } from "@/lib/format";
+import { actionLabel, fmtDate, fmtDateTime, humanize } from "@/lib/format";
 import { useAction } from "@/lib/hooks";
 import type { CreditTx, Paged, TradespersonDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -64,7 +64,7 @@ function Detail({ d }: { d: TradespersonDetail }) {
             {user.accountStatus !== "ACTIVE" && <StatusBadge status={user.accountStatus} />}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {profile.companyName ?? "No company"} · {humanize(profile.trade)} · @{profile.username}
+            {profile.companyName ?? "No company"} · @{profile.username}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -162,7 +162,6 @@ function Detail({ d }: { d: TradespersonDetail }) {
             <CardContent className="space-y-6">
               <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Company">{profile.companyName ?? "—"}</Field>
-                <Field label="Trade">{humanize(profile.trade)}</Field>
                 <Field label="Postcode">{profile.postcode ?? "—"}</Field>
                 <Field label="Work radius">{profile.workRadiusMiles} miles</Field>
                 <Field label="Response time">{profile.responseTime ?? "—"}</Field>
@@ -175,19 +174,10 @@ function Detail({ d }: { d: TradespersonDetail }) {
               <Field label="Bio">
                 <span className="whitespace-pre-line">{profile.bio || "—"}</span>
               </Field>
-              <Field label="Services">
-                {profile.services.length ? (
-                  <ul className="mt-1 flex flex-wrap gap-2">
-                    {profile.services.map((s) => (
-                      <li key={s.serviceSlug + s.tradeSlug} className="rounded-full bg-muted px-3 py-1 text-xs">
-                        {s.serviceName}
-                        {s.tradeSlug && <span className="text-muted-foreground"> · {humanize(s.tradeSlug)}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  "None selected"
-                )}
+              <Field label={`Trades (${profile.trades.length})`}>
+                <div className="mt-1">
+                  <TradesByService trades={profile.trades} />
+                </div>
               </Field>
               <div>
                 <h3 className="mb-2 text-sm font-semibold">Insurance</h3>
@@ -287,7 +277,7 @@ function Detail({ d }: { d: TradespersonDetail }) {
                 <ol className="space-y-3 text-sm">
                   {d.auditLog.map((a) => (
                     <li key={a.id} className="border-l-2 pl-3">
-                      <p className="font-medium">{humanize(a.action.replace(".", " "))}</p>
+                      <p className="font-medium">{actionLabel(a.action)}</p>
                       <p className="text-xs text-muted-foreground">
                         {a.adminName} · {fmtDateTime(a.createdAt)}
                       </p>
