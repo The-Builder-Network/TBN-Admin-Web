@@ -42,6 +42,12 @@ export interface Stats {
   revenuePence: number;
 }
 
+export interface JobsByService {
+  total: number;
+  services: { slug: string; name: string; count: number; last30Days: number }[];
+  other: { services: number; count: number; last30Days: number };
+}
+
 export interface VerificationRow {
   userId: string;
   name: string;

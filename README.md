@@ -7,6 +7,7 @@ Vite + React 18 + TypeScript + Tailwind + shadcn/ui, @tanstack/react-query, reac
 ## Pages
 
 - **Dashboard**: counts that need attention (verifications, credit requests, jobs, revenue).
+  A "Jobs by service" card lists the top 10 services by jobs posted (all time, with the last 30 days alongside, an "Other" row for the rest) from `GET /admin/stats/jobs-by-service`; each row links to the Jobs page filtered by that service.
 - **Verifications / tradesperson detail**: review queue; each tradesperson's trades are shown grouped by service.
 - **Jobs**: every job with its trade and service; filter by status, service, then trade (`?service=&trade=` in the URL).
 - **Lead fees**: one fee per trade (taxonomy v2), grouped by service in collapsible sections. Search matches trade and service names and slugs (`?q=`). Edit a trade inline (whole number 0–500, saved optimistically and rolled back on error) or use "Set all in this service" (asks to confirm). Changes apply to jobs posted afterwards; existing jobs keep their fee. Services and trades themselves live in the server's master taxonomy file; admins edit fees only.
